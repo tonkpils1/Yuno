@@ -1,9 +1,13 @@
-name: Build
+
+name: Build Yuno APK
 
 on:
   push:
-    branches: [main]
-  pull_request:
+    branches: [feat/enhancements]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -13,11 +17,15 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
-      - name: Assemble debug and release
-        run: ./gradlew assembleDebug assembleRelease --console=plain
+      - name: Build release APK
+        run: ./gradlew assembleRelease --no-daemon --console=plain
       - uses: actions/upload-artifact@v4
         with:
-          name: Yuno-apks
-          path: app/build/outputs/apk/**/*.apk
+          name: Yuno-release-APK
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 14
+          
